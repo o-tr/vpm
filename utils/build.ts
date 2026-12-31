@@ -4,7 +4,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
 
-const targetPackages = [
+type TargetPackage = {
+  /** "owner/repo" */
+  repo: string;
+  /** repo 内の package ルート (例: "packages/foo")。空なら repo ルート */
+  root?: string;
+  /** 対象 tag の prefix (例: "foo-v")。空なら全 tag が対象 */
+  tagPrefix?: string;
+  /** release asset 名 (default: "release.zip") */
+  assetName?: string;
+};
+
+type TargetEntry = string | TargetPackage;
+
+const targetPackages: TargetEntry[] = [
   "o-tr/jp.ootr.ImageGimmicksPack",
   "o-tr/jp.ootr.WeatherWidget",
   "o-tr/jp.ootr.othello",
@@ -22,7 +35,17 @@ const targetPackages = [
   "o-tr/jp.ootr.ImageSlide",
   "o-tr/jp.ootr.ScreenMirror",
   "o-tr/jp.ootr.ImageScreen",
-] as string[];
+];
+
+const normalizeTarget = (entry: TargetEntry): Required<TargetPackage> => {
+  const target = typeof entry === "string" ? { repo: entry } : entry;
+  return {
+    repo: target.repo,
+    root: (target.root ?? "").replace(/^\/+|\/+$/g, ""),
+    tagPrefix: target.tagPrefix ?? "",
+    assetName: target.assetName ?? "release.zip",
+  };
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,6 +61,11 @@ const fetchReleases = async (repo: string, page = 1): Promise<string[]> => {
       },
     },
   ).then((res) => res.json());
+  if (!Array.isArray(releases)) {
+    throw new Error(
+      `[releases] ${repo}: unexpected response: ${JSON.stringify(releases)}`,
+    );
+  }
   return releases.map((release: { tag_name: string }) => release.tag_name);
 };
 
@@ -56,28 +84,44 @@ const fetchAllReleases = async (repo: string): Promise<string[]> => {
 
 void (async () => {
   const baseManifests = await Promise.all(
-    targetPackages.map(async (pkg) => {
-      const releases = await fetchAllReleases(pkg);
+    targetPackages.map(async (entry) => {
+      const { repo, root, tagPrefix, assetName } = normalizeTarget(entry);
+      const releases = (await fetchAllReleases(repo)).filter((tag) =>
+        tag.startsWith(tagPrefix),
+      );
+      const manifestDir = root ? `${root}/` : "";
       const manifests = await Promise.all(
-        releases.map<
-          Promise<{
-            name: string;
-            version: string;
-          }>
-        >(async (tag) => {
-          const manifest = await fetch(
-            `https://raw.githubusercontent.com/${pkg}/${tag}/package.json`,
-          ).then((res) => res.json());
+        releases.map(async (tag) => {
+          const res = await fetch(
+            `https://raw.githubusercontent.com/${repo}/${tag}/${manifestDir}package.json`,
+          );
+          if (!res.ok) {
+            console.warn(
+              `[manifest] ${repo}@${tag}: package.json not found (${res.status}), skipped`,
+            );
+            return null;
+          }
+          const manifest = await res.json();
           return {
             ...manifest,
-            url: `https://github.com/${pkg}/releases/download/${tag}/release.zip`,
-          };
+            url: `https://github.com/${repo}/releases/download/${tag}/${assetName}`,
+          } as { name: string; version: string; url: string };
         }),
       );
+      const validManifests = manifests.filter(
+        (m): m is { name: string; version: string; url: string } => m !== null,
+      );
+
+      if (validManifests.length === 0) {
+        console.warn(
+          `[manifest] ${repo}: no releases found (tagPrefix: "${tagPrefix}"), skipped`,
+        );
+        return null;
+      }
 
       return {
-        name: manifests[0]?.name ?? pkg,
-        versions: manifests.reduce(
+        name: validManifests[0].name,
+        versions: validManifests.reduce(
           (acc, data) => {
             acc[data.version] = data;
             return acc;
@@ -88,8 +132,8 @@ void (async () => {
     }),
   );
   const packages = baseManifests.reduce(
-    (acc, { name, versions }) => {
-      acc[name] = { versions };
+    (acc, entry) => {
+      if (entry) acc[entry.name] = { versions: entry.versions };
       return acc;
     },
     {} as Record<string, unknown>,
