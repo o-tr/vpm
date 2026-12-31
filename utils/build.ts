@@ -23,6 +23,8 @@ const targetPackages: TargetEntry[] = [
   "o-tr/jp.ootr.othello",
   "o-tr/jp.ootr.chess",
   "o-tr/jp.ootr.ludo",
+  { repo: "o-tr/jp.ootr.mahjong", root: "unity/vpm", tagPrefix: "v" },
+  { repo: "o-tr/typeudon", root: "unity", tagPrefix: "vpm-v" },
   "o-tr/jp.ootr.LaserPointer",
   "o-tr/jp.ootr.UdonZip",
   "o-tr/jp.ootr.UdonLZ4",
