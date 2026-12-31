@@ -913,6 +913,56 @@
         }
       }
     },
+    "jp.ootr.mahjong": {
+      "versions": {
+        "0.1.0": {
+          "name": "jp.ootr.mahjong",
+          "displayName": "ootr式雀卓",
+          "version": "0.1.0",
+          "license": "SEE LICENSE IN LICENSE-EXCEPTION.md",
+          "unity": "6000.0",
+          "description": "三麻・四麻が遊べる VRChat ワールド用の雀卓です。Independent project, not affiliated with or endorsed by VRChat Inc. or Unity Technologies.",
+          "author": {
+            "name": "ootr",
+            "email": "ootr@ootr.jp",
+            "url": "https://github.com/o-tr"
+          },
+          "vpmDependencies": {
+            "com.vrchat.worlds": "^3.11.0-beta.1",
+            "jp.ootr.tasm": "^0.1.1"
+          },
+          "dependencies": {},
+          "url": "https://github.com/o-tr/jp.ootr.mahjong/releases/download/v0.1.0/release.zip"
+        }
+      }
+    },
+    "jp.ootr.tasm": {
+      "versions": {
+        "0.1.1": {
+          "name": "jp.ootr.tasm",
+          "displayName": "TASM Importer",
+          "version": "0.1.1",
+          "license": "MPL-2.0",
+          "unity": "6000.0",
+          "description": "Importer for tasm/v3 (.tasm) programs for VRChat Udon. Independent project, not affiliated with or endorsed by VRChat Inc. or Unity Technologies.",
+          "author": {
+            "name": "ootr",
+            "email": "ootr@ootr.jp",
+            "url": "https://github.com/o-tr"
+          },
+          "changelogUrl": "https://github.com/o-tr/typeudon/blob/master/unity/CHANGELOG.md",
+          "licensesUrl": "https://github.com/o-tr/typeudon/blob/master/unity/LICENSE",
+          "vpmDependencies": {
+            "com.vrchat.base": "^3.11.0-beta.1",
+            "com.vrchat.worlds": "^3.11.0-beta.1"
+          },
+          "dependencies": {
+            "com.unity.nuget.newtonsoft-json": "3.2.1"
+          },
+          "url": "https://github.com/o-tr/typeudon/releases/download/vpm-v0.1.1/release.zip"
+        }
+      }
+    },
     "jp.ootr.laser-pointer": {
       "versions": {
         "0.0.3": {
